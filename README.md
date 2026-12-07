@@ -50,8 +50,8 @@ Harken is the small, honest, self-hosted version: point it at a keyword, and it 
 
 1. **Sources** are pluggable adapters. The two defaults (Hacker News and Bluesky) need **no credentials**.
 2. Each result is normalized into a common `Mention` and **de-duplicated** by content hash.
-3. **Sentiment** is scored by a built-in lexicon analyzer — no key, no model download, runs instantly. An LLM is an *optional* upgrade, never a requirement.
-4. **Themes** are extracted by clustering mentions on their shared salient terms ("pricing", "performance", "docs"…).
+3. **Sentiment** is scored by a built-in English and Traditional/Simplified Chinese lexicon — no key or model download. Optional Jieba improves Chinese theme segmentation with `pip install -e ".[zh]"`. An LLM is an *optional* upgrade, never a requirement.
+4. **Themes** are extracted by clustering mentions on their shared salient terms ("pricing", "support", "shipping", "performance", "docs"…). Chinese aliases are normalized across Taiwan and mainland wording so similar complaints can be compared.
 5. Everything lands in **SQLite** and renders in a local **web dashboard** and a **terminal report**.
 
 ## 30-second quickstart
@@ -230,7 +230,7 @@ Only ✅ items are **built today**. 🚧 = on the [roadmap](#roadmap).
 | Mastodon | usually needs token | Status full-text search depends on the instance and normally needs a user token. |
 | RSS / Atom | needs feeds | Point it at any feed — a blog, a news site, or a Google Alerts RSS. |
 
-Adding a source is one small class implementing `fetch()`. Cursor-aware sources can additionally implement `fetch_page()` — see [`src/harken/sources/`](src/harken/sources/).
+Adding a source is one small class implementing `fetch()`. Cursor-aware sources can additionally implement `fetch_page()` — see [`src/harken/sources/`](src/harken/sources/). For Chinese analysis details and limitations, see [Chinese language analysis](docs/zh-analysis.md).
 
 ## Configuration
 

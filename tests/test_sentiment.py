@@ -156,3 +156,35 @@ def test_phrase_negation_does_not_cross_clause_boundaries():
         "no doubt they went silent for weeks",
     ):
         assert a.score(text).label is Sentiment.NEGATIVE, text
+
+
+def test_traditional_chinese_positive_review_is_scored():
+    result = make().score("這款商品很好用，客服親切，出貨很快，值得推薦")
+    assert result.label is Sentiment.POSITIVE
+    assert result.score > 0.2
+
+
+def test_simplified_chinese_negative_review_is_scored():
+    result = make().score("产品质量很差，客服不回复，退款困难，而且太贵")
+    assert result.label is Sentiment.NEGATIVE
+    assert result.score < -0.2
+
+
+def test_chinese_negation_and_intensifier_are_applied():
+    analyzer = make()
+    plain = analyzer.score("好用")
+    intensified = analyzer.score("非常好用")
+    negated = analyzer.score("不太好用")
+    assert intensified.score > plain.score
+    assert negated.label is Sentiment.NEGATIVE
+    assert negated.score < 0
+
+
+def test_chinese_contrast_weights_the_clause_after_but():
+    result = make().score("價格合理，但是客服很差")
+    assert result.label is Sentiment.NEGATIVE
+
+
+def test_chinese_neutral_text_stays_neutral():
+    result = make().score("本次更新於星期三發布，支援 Windows 和 macOS")
+    assert result.label is Sentiment.NEUTRAL

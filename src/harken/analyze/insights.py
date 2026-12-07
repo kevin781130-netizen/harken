@@ -13,6 +13,11 @@ from collections import Counter
 from dataclasses import dataclass, field
 from math import ceil
 
+try:
+    import jieba as _jieba
+except ImportError:  # Chinese segmentation remains usable through the built-in bigram fallback.
+    _jieba = None
+
 from harken.models import Mention
 
 _STOPWORDS = {
@@ -183,6 +188,99 @@ _STOPWORDS = {
     "ridiculous",
     "solid",
     "fine",
+
+    # Chinese conversational filler and generic review vocabulary.
+    "我們",
+    "我們的",
+    "你們",
+    "你们",
+    "他們",
+    "他们",
+    "這個",
+    "这个",
+    "那個",
+    "那个",
+    "這些",
+    "这些",
+    "那些",
+    "一個",
+    "一个",
+    "一些",
+    "一樣",
+    "一样",
+    "自己",
+    "現在",
+    "现在",
+    "目前",
+    "之前",
+    "後來",
+    "后来",
+    "已經",
+    "已经",
+    "就是",
+    "因為",
+    "因为",
+    "所以",
+    "但是",
+    "而且",
+    "還是",
+    "还是",
+    "還有",
+    "还有",
+    "沒有",
+    "没有",
+    "不是",
+    "可以",
+    "不會",
+    "不会",
+    "這樣",
+    "这样",
+    "感覺",
+    "感觉",
+    "覺得",
+    "觉得",
+    "真的",
+    "非常",
+    "比較",
+    "比较",
+    "有點",
+    "有点",
+    "一直",
+    "這次",
+    "这次",
+    "一點",
+    "一点",
+    "東西",
+    "东西",
+    "問題",
+    "问题",
+    "服務",
+    "服务",
+    "商品",
+    "產品",
+    "产品",
+    "品牌",
+    "使用",
+    "購買",
+    "购买",
+    "推薦",
+    "推荐",
+    "喜歡",
+    "喜欢",
+    "滿意",
+    "满意",
+    "好用",
+    "不好用",
+    "難用",
+    "难用",
+    "方便",
+    "很差",
+    "很慢",
+    "不錯",
+    "不错",
+    "太貴",
+    "太贵",
+    "踩雷",
 }
 
 _TOKEN_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9'+-]{1,}")
@@ -207,6 +305,87 @@ _ALIASES = {
     "speedy": "performance",
     "synchronization": "sync",
     "syncing": "sync",
+
+    # Cross-market Chinese pain-point aliases; canonical English labels keep
+    # Taiwan, mainland, and global themes comparable in one dashboard.
+    "價格": "pricing",
+    "价钱": "pricing",
+    "價錢": "pricing",
+    "费用": "pricing",
+    "費用": "pricing",
+    "收费": "pricing",
+    "收費": "pricing",
+    "售价": "pricing",
+    "售價": "pricing",
+    "客服": "support",
+    "客戶服務": "support",
+    "客户服务": "support",
+    "售後": "support",
+    "售后": "support",
+    "客服態度": "support",
+    "客服态度": "support",
+    "物流": "shipping",
+    "配送": "shipping",
+    "送貨": "shipping",
+    "送货": "shipping",
+    "出貨": "shipping",
+    "发货": "shipping",
+    "發貨": "shipping",
+    "快遞": "shipping",
+    "快递": "shipping",
+    "退款": "refunds",
+    "退費": "refunds",
+    "退费": "refunds",
+    "退貨": "refunds",
+    "退货": "refunds",
+    "品質": "quality",
+    "质量": "quality",
+    "品控": "quality",
+    "瑕疵": "quality",
+    "做工": "quality",
+    "功能": "features",
+    "功能性": "features",
+    "相容性": "compatibility",
+    "兼容性": "compatibility",
+    "相容": "compatibility",
+    "兼容": "compatibility",
+    "支援": "compatibility",
+    "支持": "compatibility",
+    "教學": "documentation",
+    "教程": "documentation",
+    "說明書": "documentation",
+    "说明书": "documentation",
+    "文檔": "documentation",
+    "文档": "documentation",
+    "登入": "account",
+    "登录": "account",
+    "帳號": "account",
+    "账号": "account",
+    "驗證": "account",
+    "验证": "account",
+    "安裝": "setup",
+    "安装": "setup",
+    "設定": "setup",
+    "设置": "setup",
+    "配置": "setup",
+    "當機": "performance",
+    "当机": "performance",
+    "崩潰": "performance",
+    "崩溃": "performance",
+    "閃退": "performance",
+    "闪退": "performance",
+    "卡頓": "performance",
+    "卡顿": "performance",
+    "效能": "performance",
+    "性能": "performance",
+    "廣告": "ads",
+    "广告": "ads",
+    "推播": "notifications",
+    "通知": "notifications",
+    "退訂": "cancellation",
+    "退订": "cancellation",
+    "隱私": "privacy",
+    "隐私": "privacy",
 }
 
 
@@ -218,17 +397,44 @@ class Theme:
     mention_ids: list[str] = field(default_factory=list)
 
 
+_CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
+
+
+def _cjk_tokens(text: str) -> list[str]:
+    """Segment Chinese text with optional Jieba, or deterministic character bigrams."""
+    tokens: list[str] = []
+    for run in _CJK_RE.findall(text):
+        if _jieba is not None:
+            tokens.extend(
+                token.strip().lower()
+                for token in _jieba.cut(run, HMM=False)
+                if token.strip()
+            )
+        elif len(run) == 1:
+            tokens.append(run)
+        else:
+            tokens.extend(run[index : index + 2] for index in range(len(run) - 1))
+    return tokens
+
+
 def _tokens(text: str, extra_stop: set[str]) -> list[str]:
     out = []
     # Preserve a few common multi-word concepts as one thematic token.
     normalized = re.sub(r"\b(?:open|closed)\s+source\b", "open-source", text.lower())
-    for t in _TOKEN_RE.findall(normalized):
-        t = t.split("'")[0].strip("-+")  # normalise possessives/contractions: quill's -> quill
-        if len(t) < 3 or t in _STOPWORDS or t in extra_stop or t.isdigit():
+    raw_tokens = _TOKEN_RE.findall(normalized) + _cjk_tokens(normalized)
+    for token in raw_tokens:
+        token = token.split("'")[0].strip("-+")  # normalise possessives/contractions
+        is_cjk = bool(_CJK_RE.fullmatch(token))
+        minimum_length = 2 if is_cjk else 3
+        if (
+            len(token) < minimum_length
+            or token in _STOPWORDS
+            or token in extra_stop
+            or token.isdigit()
+        ):
             continue
-        out.append(_ALIASES.get(t, t))
+        out.append(_ALIASES.get(token, token))
     return out
-
 
 class ThemeExtractor:
     """Cluster mentions into themes by shared salient terms."""
@@ -249,10 +455,9 @@ class ThemeExtractor:
             mn.theme = None
 
         # the tracked query terms should not themselves become themes
-        extra_stop = set()
+        extra_stop: set[str] = set()
         for mn in mentions:
-            for w in _TOKEN_RE.findall(mn.query.lower()):
-                extra_stop.add(w)
+            extra_stop.update(_tokens(mn.query, set()))
 
         # document frequency of each term. Insert in sorted order so that
         # Counter's tie-breaking (which follows dict insertion order) is

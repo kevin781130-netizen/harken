@@ -296,6 +296,238 @@ _POSITIVE_EMOJI = _emoji_set("🎉🚀😀😃😄😁😊🙂👍❤️💜✨�
 _NEGATIVE_EMOJI = _emoji_set("😞😢😭😠😡👎💩😤🤬😩😖💔🙄😒")
 
 _TOKEN_RE = re.compile(r"[a-zA-Z']+")
+# Traditional and Simplified Chinese phrases used by Taiwanese and mainland
+# product-review communities. Phrase matching is longest-first to prevent
+# nested matches such as "不好用" from also scoring "好用" as positive.
+# This is a small, auditable baseline, not a claim of corpus-level accuracy.
+_ZH_PHRASE_VALENCE: dict[str, float] = {
+    "非常好用": 2.8,
+    "超級好用": 2.8,
+    "超级好用": 2.8,
+    "超好用": 2.7,
+    "很好用": 2.5,
+    "好用": 2.0,
+    "服務很好": 2.2,
+    "服务很好": 2.2,
+    "客服很好": 2.2,
+    "客服親切": 2.2,
+    "客服亲切": 2.2,
+    "品質很好": 2.2,
+    "质量很好": 2.2,
+    "品質不錯": 1.8,
+    "质量不错": 1.8,
+    "價格合理": 1.6,
+    "价钱合理": 1.6,
+    "物超所值": 2.4,
+    "值得購買": 2.1,
+    "值得购买": 2.1,
+    "值得推薦": 2.0,
+    "值得推荐": 2.0,
+    "出貨很快": 1.8,
+    "发货很快": 1.8,
+    "到貨很快": 1.8,
+    "到货很快": 1.8,
+    "非常滿意": 2.5,
+    "非常满意": 2.5,
+    "不太好用": -2.6,
+    "不好用": -2.5,
+    "很難用": -2.8,
+    "很难用": -2.8,
+    "難用": -2.2,
+    "难用": -2.2,
+    "服務很差": -2.6,
+    "服务很差": -2.6,
+    "客服很差": -2.6,
+    "客服態度差": -2.5,
+    "客服态度差": -2.5,
+    "客服不回覆": -2.5,
+    "客服不回复": -2.5,
+    "客服不理人": -2.5,
+    "售後服務差": -2.7,
+    "售后服务差": -2.7,
+    "售後很差": -2.5,
+    "售后很差": -2.5,
+    "品質很差": -2.7,
+    "质量很差": -2.7,
+    "品質不好": -2.2,
+    "质量不好": -2.2,
+    "價格太高": -2.5,
+    "价格太高": -2.5,
+    "價格太貴": -2.5,
+    "价格太贵": -2.5,
+    "太貴": -2.1,
+    "太贵": -2.1,
+    "退款困難": -2.5,
+    "退款困难": -2.5,
+    "退貨困難": -2.5,
+    "退货困难": -2.5,
+    "物流很慢": -2.2,
+    "物流太慢": -2.2,
+    "出貨很慢": -2.2,
+    "发货很慢": -2.2,
+    "不會再買": -2.7,
+    "不会再买": -2.7,
+    "不會回購": -2.7,
+    "不会回购": -2.7,
+    "後悔購買": -2.6,
+    "后悔购买": -2.6,
+    "浪費錢": -2.6,
+    "浪费钱": -2.6,
+    "問題一堆": -2.6,
+    "问题一堆": -2.6,
+    "一直當機": -2.6,
+    "一直当机": -2.6,
+    "一直閃退": -2.6,
+    "一直闪退": -2.6,
+    "無法登入": -2.4,
+    "无法登录": -2.4,
+    "不能登入": -2.4,
+    "不能登录": -2.4,
+    "一直出錯": -2.2,
+    "一直出错": -2.2,
+    "沒有回覆": -2.2,
+    "没有回复": -2.2,
+    "沒人處理": -2.2,
+    "没人处理": -2.2,
+    "不值得": -2.1,
+    "不推薦": -2.2,
+    "不推荐": -2.2,
+    "踩雷": -2.5,
+    "詐騙": -3.0,
+    "诈骗": -3.0,
+    "假貨": -3.0,
+    "假货": -3.0,
+    "好評": 1.6,
+    "好评": 1.6,
+    "滿意": 2.0,
+    "满意": 2.0,
+    "喜歡": 1.8,
+    "喜欢": 1.8,
+    "推薦": 1.8,
+    "推荐": 1.8,
+    "方便": 1.5,
+    "穩定": 1.5,
+    "稳定": 1.5,
+    "順暢": 1.5,
+    "流畅": 1.5,
+    "划算": 1.6,
+    "超值": 2.0,
+    "便宜": 1.1,
+    "不錯": 1.2,
+    "不错": 1.2,
+    "推": 1.2,
+    "讚": 1.6,
+    "赞": 1.6,
+    "噓": -1.8,
+    "嘘": -1.8,
+    "爛": -2.6,
+    "烂": -2.6,
+    "糟糕": -2.6,
+    "失望": -2.2,
+    "垃圾": -3.0,
+    "瑕疵": -1.8,
+    "破損": -2.0,
+    "破损": -2.0,
+    "缺貨": -1.5,
+    "缺货": -1.5,
+    "延遲": -1.5,
+    "延迟": -1.5,
+    "卡頓": -1.8,
+    "卡顿": -1.8,
+    "閃退": -2.5,
+    "闪退": -2.5,
+    "當機": -2.5,
+    "当机": -2.5,
+    "貴": -1.2,
+    "贵": -1.2,
+}
+_ZH_NEGATORS = (
+    "沒有",
+    "没有",
+    "不是",
+    "不太",
+    "不夠",
+    "不够",
+    "無法",
+    "无法",
+    "從不",
+    "从不",
+    "不",
+    "沒",
+    "没",
+    "未",
+    "無",
+    "无",
+)
+_ZH_INTENSIFIERS = {
+    "非常": 1.6,
+    "極度": 1.7,
+    "极度": 1.7,
+    "超級": 1.6,
+    "超级": 1.6,
+    "真的": 1.3,
+    "相當": 1.3,
+    "相当": 1.3,
+    "很": 1.3,
+    "太": 1.4,
+    "超": 1.5,
+    "有點": 0.7,
+    "有点": 0.7,
+    "稍微": 0.7,
+    "有些": 0.8,
+}
+_ZH_CONTRAST = ("但是", "不過", "不过", "可是", "然而", "但")
+_ZH_TRIM = " \\t\\r\\n,，。.!！?？:：;；、"
+
+
+def _score_chinese(text: str) -> tuple[float, int]:
+    """Score known Chinese review phrases with negation and contrast handling."""
+    total = 0.0
+    hits = 0
+    occupied: list[tuple[int, int]] = []
+    contrast_positions = [
+        position
+        for word in _ZH_CONTRAST
+        if (position := text.find(word)) >= 0
+    ]
+    contrast_at = min(contrast_positions, default=-1)
+
+    for phrase, base_value in sorted(
+        _ZH_PHRASE_VALENCE.items(), key=lambda item: (-len(item[0]), item[0])
+    ):
+        start = 0
+        while (position := text.find(phrase, start)) >= 0:
+            end = position + len(phrase)
+            start = end
+            if any(position < old_end and end > old_start for old_start, old_end in occupied):
+                continue
+            occupied.append((position, end))
+
+            prefix = text[max(0, position - 8) : position].rstrip(_ZH_TRIM)
+            negator = next(
+                (word for word in sorted(_ZH_NEGATORS, key=len, reverse=True) if prefix.endswith(word)),
+                None,
+            )
+            intensifier = next(
+                (
+                    word
+                    for word in sorted(_ZH_INTENSIFIERS, key=len, reverse=True)
+                    if prefix.endswith(word)
+                ),
+                None,
+            )
+            value = base_value
+            if intensifier:
+                value *= _ZH_INTENSIFIERS[intensifier]
+            if negator:
+                value = -value * 0.85
+            if contrast_at >= 0:
+                value *= 0.5 if position < contrast_at else 1.5
+
+            total += value
+            hits += 1
+
+    return total, hits
 
 
 @dataclass
@@ -319,8 +551,7 @@ class LexiconSentiment:
         text = text.translate(_QUOTE_NORMALIZE)
         tokens = _TOKEN_RE.findall(text.lower())
         but_idx = tokens.index("but") if "but" in tokens else None
-        total = 0.0
-        hits = 0
+        total, hits = _score_chinese(text)
         positive_hits = 0
         negative_hits = 0
         for i, tok in enumerate(tokens):
