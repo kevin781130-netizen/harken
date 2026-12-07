@@ -188,3 +188,8 @@ def test_chinese_contrast_weights_the_clause_after_but():
 def test_chinese_neutral_text_stays_neutral():
     result = make().score("本次更新於星期三發布，支援 Windows 和 macOS")
     assert result.label is Sentiment.NEUTRAL
+
+
+def test_chinese_notification_word_does_not_create_false_positive_sentiment():
+    result = make().score("推播通知已更新，請查看系統設定")
+    assert result.label is Sentiment.NEUTRAL

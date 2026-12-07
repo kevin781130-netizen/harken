@@ -415,11 +415,6 @@ _ZH_PHRASE_VALENCE: dict[str, float] = {
     "便宜": 1.1,
     "不錯": 1.2,
     "不错": 1.2,
-    "推": 1.2,
-    "讚": 1.6,
-    "赞": 1.6,
-    "噓": -1.8,
-    "嘘": -1.8,
     "爛": -2.6,
     "烂": -2.6,
     "糟糕": -2.6,
@@ -477,7 +472,12 @@ _ZH_INTENSIFIERS = {
     "有些": 0.8,
 }
 _ZH_CONTRAST = ("但是", "不過", "不过", "可是", "然而", "但")
-_ZH_TRIM = " \\t\\r\\n,，。.!！?？:：;；、"
+_ZH_TRIM = " \t\r\n,，。.!！?？:：;；、"
+_ZH_SORTED_PHRASES = tuple(
+    sorted(_ZH_PHRASE_VALENCE.items(), key=lambda item: (-len(item[0]), item[0]))
+)
+_ZH_SORTED_NEGATORS = tuple(sorted(_ZH_NEGATORS, key=len, reverse=True))
+_ZH_SORTED_INTENSIFIERS = tuple(sorted(_ZH_INTENSIFIERS, key=len, reverse=True))
 
 
 def _score_chinese(text: str) -> tuple[float, int]:
@@ -492,28 +492,25 @@ def _score_chinese(text: str) -> tuple[float, int]:
     ]
     contrast_at = min(contrast_positions, default=-1)
 
-    for phrase, base_value in sorted(
-        _ZH_PHRASE_VALENCE.items(), key=lambda item: (-len(item[0]), item[0])
-    ):
+    for phrase, base_value in _ZH_SORTED_PHRASES:
         start = 0
         while (position := text.find(phrase, start)) >= 0:
             end = position + len(phrase)
             start = end
-            if any(position < old_end and end > old_start for old_start, old_end in occupied):
+            if any(
+                position < old_end and end > old_start
+                for old_start, old_end in occupied
+            ):
                 continue
             occupied.append((position, end))
 
             prefix = text[max(0, position - 8) : position].rstrip(_ZH_TRIM)
             negator = next(
-                (word for word in sorted(_ZH_NEGATORS, key=len, reverse=True) if prefix.endswith(word)),
+                (word for word in _ZH_SORTED_NEGATORS if prefix.endswith(word)),
                 None,
             )
             intensifier = next(
-                (
-                    word
-                    for word in sorted(_ZH_INTENSIFIERS, key=len, reverse=True)
-                    if prefix.endswith(word)
-                ),
+                (word for word in _ZH_SORTED_INTENSIFIERS if prefix.endswith(word)),
                 None,
             )
             value = base_value

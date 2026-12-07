@@ -8,7 +8,7 @@ The built-in Chinese phrase sentiment rules work without extra dependencies. Ins
 
     pip install -e ".[zh]"
 
-Jieba is imported lazily at module load. If it is not installed, Harken falls back to deterministic Chinese character bigrams; the English pipeline and existing data remain unchanged.
+When the optional Jieba extra is installed, the insights module imports it for Chinese word segmentation. Without it, Harken falls back to deterministic Chinese character bigrams; the English pipeline and existing data remain unchanged.
 
 ## What is normalized
 
