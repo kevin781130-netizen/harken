@@ -4,7 +4,7 @@
 
 **Self-hosted social listening — hear what the internet says about you, on your own box.**
 
-Track a keyword, brand, or product across Hacker News, Reddit, Mastodon, Bluesky, Stack Overflow, RSS, X, and YouTube.
+Track a keyword, brand, or product across Hacker News, Reddit, Mastodon, Bluesky, Stack Overflow, RSS, X, YouTube, optional local PTT boards, and authorized Dcard exports.
 Get sentiment and themes in a clean local dashboard. No Harken account, telemetry, or per-seat pricing — the database stays on your machine.
 
 [![CI](https://github.com/VladUZH/harken/actions/workflows/ci.yml/badge.svg)](https://github.com/VladUZH/harken/actions/workflows/ci.yml)
@@ -30,7 +30,7 @@ Harken does the core job those tools do — **"what are people saying about X, a
 - **🔓 Open source (MIT).** Read it, fork it, extend it. No lock-in.
 - **🆓 Free, and zero-config.** `harken demo` works on a clean clone with **no API key and no signup**.
 - **🧩 LLM-agnostic.** Sentiment and themes work with **no model at all** (transparent local analysis). Want richer theme labels? Plug in Anthropic, OpenAI, *or a fully-local Ollama* — your choice, swappable in one env var.
-- **🌐 Free sources first.** Hacker News and Bluesky are the no-credential defaults; Stack Overflow is another no-key option, while Reddit, Mastodon, RSS, X, and YouTube are available when configured.
+- **🌐 Free sources first.** Hacker News and Bluesky are the no-credential defaults; Stack Overflow is another no-key option, while Reddit, Mastodon, RSS, X, and YouTube are available when configured. PTT is an optional local adapter for Python 3.11+; it requires a PTT account and a non-cloud network (see [PTT setup](docs/ptt-source.md)). Dcard is supported through operator-supplied authorized CSV/JSON exports only (see [Dcard import](docs/dcard-import.md)).
 
 ## The problem
 
@@ -50,8 +50,8 @@ Harken is the small, honest, self-hosted version: point it at a keyword, and it 
 
 1. **Sources** are pluggable adapters. The two defaults (Hacker News and Bluesky) need **no credentials**.
 2. Each result is normalized into a common `Mention` and **de-duplicated** by content hash.
-3. **Sentiment** is scored by a built-in lexicon analyzer — no key, no model download, runs instantly. An LLM is an *optional* upgrade, never a requirement.
-4. **Themes** are extracted by clustering mentions on their shared salient terms ("pricing", "performance", "docs"…).
+3. **Sentiment** is scored by a built-in English and Traditional/Simplified Chinese lexicon — no key or model download. Optional Jieba improves Chinese theme segmentation with `pip install -e ".[zh]"`. An LLM is an *optional* upgrade, never a requirement.
+4. **Themes** are extracted by clustering mentions on their shared salient terms ("pricing", "support", "shipping", "performance", "docs"…). Chinese aliases are normalized across Taiwan and mainland wording so similar complaints can be compared.
 5. Everything lands in **SQLite** and renders in a local **web dashboard** and a **terminal report**.
 
 ## 30-second quickstart
@@ -230,7 +230,7 @@ Only ✅ items are **built today**. 🚧 = on the [roadmap](#roadmap).
 | Mastodon | usually needs token | Status full-text search depends on the instance and normally needs a user token. |
 | RSS / Atom | needs feeds | Point it at any feed — a blog, a news site, or a Google Alerts RSS. |
 
-Adding a source is one small class implementing `fetch()`. Cursor-aware sources can additionally implement `fetch_page()` — see [`src/harken/sources/`](src/harken/sources/).
+Adding a source is one small class implementing `fetch()`. Cursor-aware sources can additionally implement `fetch_page()` — see [`src/harken/sources/`](src/harken/sources/). For Chinese analysis details and limitations, see [Chinese language analysis](docs/zh-analysis.md). For authorized Dcard file import, see [Dcard import](docs/dcard-import.md).
 
 ## Configuration
 

@@ -101,3 +101,35 @@ def test_normalizes_obvious_topic_variants_and_drops_incidental_label_words():
         [m("I wish it were open source"), m("Closed source is a dealbreaker")]
     )
     assert source_theme[0].label == "open-source"
+
+
+def test_chinese_support_and_shipping_synonyms_form_recurring_themes():
+    mentions = [
+        m("客服回覆很慢，物流配送也很慢"),
+        m("客服一直不回覆，物流出貨延遲"),
+        m("客服態度很差，物流配送速度太慢"),
+    ]
+    themes = ThemeExtractor().extract(mentions)
+    labels = " ".join(theme.label for theme in themes)
+    assert "support" in labels
+    assert "shipping" in labels
+
+
+def test_chinese_query_term_is_excluded_from_theme_labels():
+    mentions = [
+        Mention(
+            source="test",
+            query="品牌",
+            text="品牌客服很差，品牌售後處理很慢",
+            created_at=datetime.now(timezone.utc),
+        ),
+        Mention(
+            source="test",
+            query="品牌",
+            text="品牌客服不回覆，品牌售後服務很差",
+            created_at=datetime.now(timezone.utc),
+        ),
+    ]
+    themes = ThemeExtractor().extract(mentions)
+    assert themes
+    assert all("品牌" not in term for theme in themes for term in theme.terms)
