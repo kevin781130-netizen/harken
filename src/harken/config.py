@@ -138,6 +138,13 @@ class Config:
     )
     llm_provider: str = field(default_factory=lambda: os.getenv("HARKEN_LLM_PROVIDER", "none"))
     # source-specific options
+    ptt_username: str | None = field(
+        default_factory=lambda: os.getenv("HARKEN_PTT_USERNAME") or None
+    )
+    ptt_password: str | None = field(
+        default_factory=lambda: os.getenv("HARKEN_PTT_PASSWORD") or None, repr=False
+    )
+    ptt_boards: list[str] = field(default_factory=lambda: _env_list("HARKEN_PTT_BOARDS"))
     mastodon_instance: str = field(
         default_factory=lambda: os.getenv("HARKEN_MASTODON_INSTANCE", "mastodon.social")
     )
@@ -251,4 +258,10 @@ class Config:
             return {"bearer_token": self.x_bearer_token}
         if name == "youtube":
             return {"api_key": self.youtube_api_key}
+        if name == "ptt":
+            return {
+                "username": self.ptt_username,
+                "password": self.ptt_password,
+                "boards": self.ptt_boards,
+            }
         return {}

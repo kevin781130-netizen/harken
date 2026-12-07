@@ -11,6 +11,7 @@ from harken.sources.base import Source
 from harken.sources.bluesky import BlueskySource
 from harken.sources.hackernews import HackerNewsSource
 from harken.sources.mastodon import MastodonSource
+from harken.sources.ptt import PTTSource
 from harken.sources.reddit import RedditSource
 from harken.sources.rss import RSSSource
 from harken.sources.stackoverflow import StackOverflowSource
@@ -26,6 +27,7 @@ REGISTRY: dict[str, type[Source]] = {
     StackOverflowSource.name: StackOverflowSource,
     XSource.name: XSource,
     YouTubeSource.name: YouTubeSource,
+    PTTSource.name: PTTSource,
 }
 
 # Sources verified to work with zero configuration (no key, no account).

@@ -4,7 +4,7 @@
 
 **Self-hosted social listening — hear what the internet says about you, on your own box.**
 
-Track a keyword, brand, or product across Hacker News, Reddit, Mastodon, Bluesky, Stack Overflow, RSS, X, and YouTube.
+Track a keyword, brand, or product across Hacker News, Reddit, Mastodon, Bluesky, Stack Overflow, RSS, X, YouTube, and optional local PTT boards.
 Get sentiment and themes in a clean local dashboard. No Harken account, telemetry, or per-seat pricing — the database stays on your machine.
 
 [![CI](https://github.com/VladUZH/harken/actions/workflows/ci.yml/badge.svg)](https://github.com/VladUZH/harken/actions/workflows/ci.yml)
@@ -30,7 +30,7 @@ Harken does the core job those tools do — **"what are people saying about X, a
 - **🔓 Open source (MIT).** Read it, fork it, extend it. No lock-in.
 - **🆓 Free, and zero-config.** `harken demo` works on a clean clone with **no API key and no signup**.
 - **🧩 LLM-agnostic.** Sentiment and themes work with **no model at all** (transparent local analysis). Want richer theme labels? Plug in Anthropic, OpenAI, *or a fully-local Ollama* — your choice, swappable in one env var.
-- **🌐 Free sources first.** Hacker News and Bluesky are the no-credential defaults; Stack Overflow is another no-key option, while Reddit, Mastodon, RSS, X, and YouTube are available when configured.
+- **🌐 Free sources first.** Hacker News and Bluesky are the no-credential defaults; Stack Overflow is another no-key option, while Reddit, Mastodon, RSS, X, and YouTube are available when configured. PTT is an optional local adapter for Python 3.11+; it requires a PTT account and a non-cloud network (see [PTT setup](docs/ptt-source.md)).
 
 ## The problem
 
