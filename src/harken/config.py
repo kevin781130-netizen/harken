@@ -145,6 +145,9 @@ class Config:
         default_factory=lambda: os.getenv("HARKEN_PTT_PASSWORD") or None, repr=False
     )
     ptt_boards: list[str] = field(default_factory=lambda: _env_list("HARKEN_PTT_BOARDS"))
+    dcard_import_path: str | None = field(
+        default_factory=lambda: os.getenv("HARKEN_DCARD_IMPORT_PATH") or None
+    )
     mastodon_instance: str = field(
         default_factory=lambda: os.getenv("HARKEN_MASTODON_INSTANCE", "mastodon.social")
     )
@@ -264,4 +267,6 @@ class Config:
                 "password": self.ptt_password,
                 "boards": self.ptt_boards,
             }
+        if name == "dcard_import":
+            return {"path": self.dcard_import_path}
         return {}

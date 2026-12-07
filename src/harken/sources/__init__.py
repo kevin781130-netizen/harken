@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from harken.sources.base import Source
 from harken.sources.bluesky import BlueskySource
+from harken.sources.dcard_import import DcardImportSource
 from harken.sources.hackernews import HackerNewsSource
 from harken.sources.mastodon import MastodonSource
 from harken.sources.ptt import PTTSource
@@ -28,6 +29,7 @@ REGISTRY: dict[str, type[Source]] = {
     XSource.name: XSource,
     YouTubeSource.name: YouTubeSource,
     PTTSource.name: PTTSource,
+    DcardImportSource.name: DcardImportSource,
 }
 
 # Sources verified to work with zero configuration (no key, no account).

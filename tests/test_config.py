@@ -172,3 +172,12 @@ def test_retry_settings_are_validated(monkeypatch, name, value, message):
     monkeypatch.setenv(name, value)
     with pytest.raises(ValueError, match=message):
         config.Config()
+
+
+def test_dcard_import_path_is_loaded_and_routed(monkeypatch, tmp_path):
+    path = tmp_path / "authorized-dcard-export.json"
+    path.write_text("[]", encoding="utf-8")
+    monkeypatch.setenv("HARKEN_DCARD_IMPORT_PATH", str(path))
+    cfg = config.Config()
+    assert cfg.dcard_import_path == str(path)
+    assert cfg.source_options("dcard_import") == {"path": str(path)}
